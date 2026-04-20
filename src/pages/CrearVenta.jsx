@@ -1,124 +1,106 @@
-import { useEffect, useState } from "react";
-import { getClientes } from "../api/clientes";
-import { getEmpleados } from "../api/empleados";
-import { getProductos } from "../api/productos";
-import { createVenta } from "../api/ventas";
-
+import { Fragment, useEffect, useState } from "react";
+import Layout from "../components/Layout";
+import { getVentas } from "../api/ventas";
+import ModalVenta from "../components/ModalVenta";
 
 export default function CrearVenta() {
-  const [clientes, setClientes] = useState([]);
-  const [empleados, setEmpleados] = useState([]);
-  const [productos, setProductos] = useState([]);
-
-  const [clienteId, setClienteId] = useState("");
-  const [empleadoId, setEmpleadoId] = useState("");
-
-  const [items, setItems] = useState([
-    { producto_id: "", cantidad: 1 }
-  ]);
+  const [ventas, setVentas] = useState([]);
+  const [ventaActiva, setVentaActiva] = useState(null);
+  const [openModal, setOpenModal] = useState(false);
 
   useEffect(() => {
-    loadData();
+    loadVentas();
   }, []);
 
-  const loadData = async () => {
-    setClientes(await getClientes());
-    setEmpleados(await getEmpleados());
-    setProductos(await getProductos());
-  };
-
-  const handleItemChange = (index, field, value) => {
-    const newItems = [...items];
-    newItems[index][field] = value;
-    setItems(newItems);
-  };
-
-  const addItem = () => {
-    setItems([...items, { producto_id: "", cantidad: 1 }]);
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const venta = {
-      cliente_id: Number(clienteId),
-      empleado_id: Number(empleadoId),
-      productos: items.map(i => ({
-        producto_id: Number(i.producto_id),
-        cantidad: Number(i.cantidad)
-      }))
-    };
-
-    const res = await createVenta(venta);
-
-    alert(res.mensaje || "Venta creada");
-
-    // limpiar
-    setItems([{ producto_id: "", cantidad: 1 }]);
+  const loadVentas = async () => {
+    const data = await getVentas();
+    setVentas(data);
   };
 
   return (
-    <div>
-      <h2>Crear Venta</h2>
+    <Layout>
+      <h2>Ventas</h2>
 
-      <form onSubmit={handleSubmit}>
+      {/* TABLA */}
+      <div className="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Empleado</th>
+              <th>Fecha</th>
+              <th>Total</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
 
-        {/* Cliente */}
-        <select onChange={(e) => setClienteId(e.target.value)}>
-          <option value="">Seleccione cliente</option>
-          {clientes.map(c => (
-            <option key={c.id} value={c.id}>
-              {c.nombre}
-            </option>
-          ))}
-        </select>
+          <tbody>
+            {ventas.map((v) => (
+              <Fragment key={v.id}>
+                {/* FILA PRINCIPAL */}
+                <tr
+                  onClick={() => setVentaActiva(ventaActiva === v.id ? null : v.id)}
+                  style={{ cursor: "pointer" }}
+                >
+                  <td>{v.id}</td>
+                  <td>{v.cliente_nombre}</td>
+                  <td>{v.empleado_nombre}</td>
+                  <td>{new Date(v.fecha).toLocaleString()}</td>
+                  <td>${v.total}</td>
+                  <td>{v.estado}</td>
+                </tr>
 
-        {/* Empleado */}
-        <select onChange={(e) => setEmpleadoId(e.target.value)}>
-          <option value="">Seleccione empleado</option>
-          {empleados.map(e => (
-            <option key={e.id} value={e.id}>
-              {e.nombre_empleado}
-            </option>
-          ))}
-        </select>
+                {/* DETALLE */}
+                {ventaActiva === v.id && (
+                  <tr>
+                    <td colSpan="6">
+                      <div className="detalle-box">
+                        <h4>Productos</h4>
 
-        <h3>Productos</h3>
+                        <table className="inner-table">
+                          <thead>
+                            <tr>
+                              <th>Producto</th>
+                              <th>Cantidad</th>
+                              <th>Precio</th>
+                              <th>Subtotal</th>
+                            </tr>
+                          </thead>
 
-        {items.map((item, index) => (
-          <div key={index}>
-            <select
-              onChange={(e) =>
-                handleItemChange(index, "producto_id", e.target.value)
-              }
-            >
-              <option value="">Producto</option>
-              {productos.map(p => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre}
-                </option>
-              ))}
-            </select>
+                          <tbody>
+                            {v.detalles?.map((d) => (
+                              <tr key={d.id}>
+                                <td>{d.producto_nombre}</td>
+                                <td>{d.cantidad}</td>
+                                <td>${d.precio_unitario}</td>
+                                <td>${d.subtotal}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-            <input
-              type="number"
-              min="1"
-              value={item.cantidad}
-              onChange={(e) =>
-                handleItemChange(index, "cantidad", e.target.value)
-              }
-            />
-          </div>
-        ))}
+      {/* BOTÓN FLOTANTE */}
+      <button className="floating-btn" onClick={() => setOpenModal(true)}>
+        + Nueva Venta
+      </button>
 
-        <button type="button" onClick={addItem}>
-          + Agregar producto
-        </button>
-
-        <br /><br />
-
-        <button type="submit">Crear Venta</button>
-      </form>
-    </div>
+      {/* MODAL */}
+      {openModal && (
+        <ModalVenta
+          onClose={() => setOpenModal(false)}
+          onSuccess={loadVentas}
+        />
+      )}
+    </Layout>
   );
 }

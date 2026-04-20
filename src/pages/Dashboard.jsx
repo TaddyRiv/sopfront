@@ -1,30 +1,33 @@
-import { Link } from "react-router-dom";
+import Layout from "../components/Layout";
 
 export default function Dashboard() {
   return (
-    <div>
-      <h1>Panel</h1>
+    <Layout>
+      <h1>Dashboard</h1>
 
-      <Link to="/clientes">Clientes</Link>
-      <br />
-      <Link to="/empleados">Empleados</Link>
-      <br />
-      <Link to="/productos">Productos</Link>
-      <br />
-      <Link to="/crear-venta">Crear Venta</Link>
-      <br />
-      <Link to="/ventas">Ventas</Link>
-      <br />
+      <div className="cards">
+        
 
+        <div className="card">
+          <h3>Clientes</h3>
+          <p>120</p>
+        </div>
 
+        <div className="card">
+          <h3>Productos</h3>
+          <p>58</p>
+        </div>
 
-      <button onClick={() => {
-        localStorage.clear();
-        window.location.href = "/";
-      }}>
-        Cerrar sesión
-      </button>
-    </div>
+        <div className="card">
+          <h3>Ingresos</h3>
+          <p>$12,500</p>
+        </div>
+      </div>
+
+      <div className="chart">
+        <h3>Reporte de ventas</h3>
+        <div className="fake-chart"></div>
+      </div>
+    </Layout>
   );
-
 }

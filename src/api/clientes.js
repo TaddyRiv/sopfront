@@ -21,3 +21,25 @@ export const createCliente = async (cliente) => {
   });
   return res.json();
 };
+
+
+export const updateCliente = async (id, data) => {
+  const res = await fetch(`${API_URL}clientes/${id}/`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getAccessToken()}`
+    },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+};
+
+export const deleteCliente = async (id) => {
+  await fetch(`${API_URL}clientes/${id}/`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${getAccessToken()}`
+    }
+  });
+};

@@ -10,3 +10,37 @@ export const getEmpleados = async () => {
 
   return res.json();
 };
+
+
+export const createEmpleado = async (data) => {
+  const res = await fetch(`${API_URL}empleados/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getAccessToken()}`
+    },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+};
+
+export const updateEmpleado = async (id, data) => {
+  const res = await fetch(`${API_URL}empleados/${id}/`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getAccessToken()}`
+    },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+};
+
+export const deleteEmpleado = async (id) => {
+  await fetch(`${API_URL}empleados/${id}/`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${getAccessToken()}`
+    }
+  });
+};
